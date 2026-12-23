@@ -572,7 +572,7 @@ async function heel(){if(mode!=='play'||busy||walk)return;busy=true;ring(null);
  dogBtn();busy=false}
 $('dog').onclick=heel;
 // ---------- a pat for Lexi
-const PATS=['Good girl, Lexi.','Best dog in the world.','Who’s a good girl? You are!','I love you, Lexi.'];let pats=0;
+const PATS=['Good girl, Lexi.','Best dog in the world.','Who’s a good girl? Lexi is.'];let pats=0;
 const yip=()=>[[520,.0],[700,.09]].forEach(([f,a])=>tone(f,.1,.06,a,'triangle'));
 async function visit(){if(busy)return;if(walk){walk.stop=true;return}ring(null);
  const close=()=>dog===mom||look(L,st).adj(mom).includes(dog)&&L.byId[mom].k<0&&L.byId[dog].k<0;
@@ -614,7 +614,7 @@ const F=V(40,40,40),QM=new THREE.Matrix4(),QI=new THREE.Quaternion();
 // ---------- when nothing happens for a while they amuse themselves: Lexi rolls over or sits up, and she joins in
 const I={k:null,t:0,quiet:0,n:0,near:false},LEN={roll:5.6,beg:5};
 const calmDown=()=>{I.quiet=0;I.k=null};
-const SAYS={roll:['Belly rub? Come here, you.','Silly girl, Lexi.'],beg:['Clever girl, Lexi!','Shake a paw?']};
+const SAYS={roll:['Silly girl, Lexi.'],beg:['Clever girl, Lexi!','Shake a paw?']};
 function fidget(d){const M=MOM.userData,D=DOG.userData,free=(mode==='play'||document.body.classList.contains('title'))&&!busy&&!walk&&!dr&&!won&&!document.hidden;
  if(!free||calm)calmDown();else{I.quiet+=d;if(!I.k&&I.quiet>(I.first?14:9)){const fl=t=>L.byId[t].k<0;if(!fl(mom)||stay&&!fl(dog)){I.quiet=0;return}if(!stay&&!nearby()){busy=true;const q=I.n;dogTo(mom,1).then(()=>{busy=false;I.quiet=99;I.n=q});return}I.first=1;I.k=I.n%2?'beg':'roll';I.t=0;I.near=nearby();const l=SAYS[I.k];if(mode==='play'||I.near)say(l[(I.n>>1)%l.length],3.2);I.n++}}
  const on=!!I.k;if(on){I.t+=d;if(I.t>LEN[I.k]){calmDown();I.first=1}else if(M.foot&&D.foot)look2(MOM,flat(D.foot.clone().sub(M.foot),M.up))}
