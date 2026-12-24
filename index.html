@@ -436,8 +436,11 @@ function lexi4(){SC4.seed(9);const d=SC4.collie({fur:1,count:17000,h:.0105,head:
   if(z>.04&&y<.37)return y>.225?[0,f,sm(.37,.28,y)*sm(.008,.045,X)]:[f,f+1,sm(.222,.16,y)];
   if(z<-.1&&y<.5){if(y>.285)return[0,h,sm(.5,.36,y)*sm(.015,.06,X)*sm(-.1,-.19,z)];if(y>.185)return[h,h+1,sm(.283,.2,y)];return[h+1,h+2,sm(.18,.12,y)]}return[0,0,0]};
  const F=figure(bones,W),{put,g}=F;put(d.skin,'fur');put(d.fur,'fur');
- d.eyes.forEach((e,i)=>{const s=i?1:-1,n=V(s*.35,.12,1).normalize();put(ballAt(e.r*1.12,e.p),'eye',[.36,.13,.018],2);put(ballAt(e.r*.72,e.p.clone().addScaledVector(n,e.r*.58)),'eye',[.004,.003,.003],2);put(ballAt(e.r*.2,e.p.clone().addScaledVector(n,e.r*1.25).add(V(-.003,.004,0))),'eye',[3,3,3],2)});
- g.userData.lids=d.eyes.map((e,i)=>{const o=put(ballAt(e.r*1.3,e.p),'fur',i?[.012,.011,.013]:[.012,.011,.013],2);o.visible=false;return o});
+ // one smooth dark eye each: a wide pupil melting into deep brown, a dark lid round it and a small glint
+ const eyeBall=(e,n)=>{const g=ballAt(e.r*1.04,V(0,0,0),[1,1,1],40,30),p=g.attributes.position,c=new Float32Array(p.count*3);for(let i=0;i<p.count;i++){const a=V(p.getX(i),p.getY(i),p.getZ(i)).normalize().dot(n),k=sm(.86,.74,a)*(1-.8*sm(.62,.45,a));c.set([.004+.105*k,.003+.038*k,.003+.009*k],i*3)}battr(g,'color',c,3);g.translate(e.p.x,e.p.y,e.p.z);return g};
+ const lid=(r,e,n,open)=>{const g=new THREE.SphereGeometry(r,32,20,0,Math.PI*2,open,Math.PI-open);g.applyMatrix4(new THREE.Matrix4().makeRotationFromQuaternion(new THREE.Quaternion().setFromUnitVectors(V(0,1,0),n)));g.translate(e.p.x,e.p.y,e.p.z);return g};
+ d.eyes.forEach((e,i)=>{const s=i?1:-1,n=V(s*.5,.16,1).normalize();put(eyeBall(e,n),'eye',null,2);put(lid(e.r*1.17,e,V(s*.5,-.12,1).normalize(),1.02),'fur',[.014,.012,.014],2);put(ballAt(e.r*.17,e.p.clone().addScaledVector(V(s*.5-.12,.52,1).normalize(),e.r*.95)),'eye',[1.6,1.5,1.4],2)});
+ g.userData.lids=d.eyes.map((e,i)=>{const o=put(ballAt(e.r*1.2,e.p,[1,1,1],24,18),'fur',[.014,.012,.014],2);o.visible=false;return o});
  put(ballAt(.0155*d.H,d.nose,[1,1,1]),'eye',[.006,.005,.006],2);const c=new THREE.TorusGeometry(d.collar.r+.006,.0125,8,36);c.rotateX(d.collar.x);c.translate(d.collar.p.x,d.collar.p.y,d.collar.p.z);put(c,'cloth',lin('#6a3fc0'),1);const tg=new THREE.CylinderGeometry(.022,.022,.006,18);tg.rotateX(1.35);tg.translate(d.tag.x,d.tag.y,d.tag.z+.028);put(tg,'eye',lin('#8a5ae0'),1);const to=ballAt(.014*d.H,V(0,0,0),[.95,.4,1.9]);to.rotateX(.5);to.translate(d.tongue.x,d.tongue.y,d.tongue.z);put(to,'eye',lin('#d8606a'),2);
  Object.assign(g.userData,{p:null,r:.8,w:0,sit:0,ph:0,dog:1,pet:0,hy:0,bY:.8});g.scale.setScalar(1.04);return g}
 // ---------- poses, every frame
@@ -450,13 +453,13 @@ function poseMom(d){const u=MOM.userData,R=u.R,c=u.c||0,w=u.w||0;u.ph+=d*(w?13:0
  [[7,8,1,0],[9,10,-1,Math.PI]].forEach(([a,b,k,o])=>{const f0=V(k*.095,.05,k>0?.03:-.012),ph=u.ph+o,f=f0.clone();f.z+=Math.sin(ph)*.2*w+(k>0?.13:-.12)*c;f.y+=Math.max(0,Math.cos(ph))*.11*w+(k>0?0:.05)*c;f.y+=cl(f.z*(u.sl||0),-.2,.2);legIK(R,a,b,f0,f,V(k*.25*c,0,1))});R.run();
  if(c>.02&&u.hand){// her right hand finds Lexi's head
   const T=MOM.worldToLocal(u.hand.clone()),a=k=>k;const sh=R.at[3],k0=R.pv[4],h0=V(.232,.7,.05),l1=k0.distanceTo(R.pv[3]),l2=h0.distanceTo(k0),r=reach(sh,T,l1,l2,V(1,-.9,-.2)),Q3=between(k0.clone().sub(R.pv[3]),r.k.clone().sub(sh)),Q4=between(h0.clone().sub(k0),r.e.clone().sub(r.k)),e=sm(0,.8,c);R.q[3]=R.q[3].clone().slerp(Q3,e);R.q[4]=R.q[4].clone().slerp(Q4,e);R.run();u.off=T.distanceTo(r.e)}}
-function poseLexi(d){const u=DOG.userData,R=u.R,s=u.sit,w=u.w||0,pet=u.pet||0;u.ph+=d*(w?15:0);const g=u.beg||0,l=u.lie||0,j=u.j||0,p=u.ph,air=Math.min(1,j*3);
+function poseLexi(d){const u=DOG.userData,R=u.R,s=u.sit,w=u.w||0,pet=u.pet||0;u.ph+=d*(w?15:0);const g=u.beg||0,j=u.j||0,p=u.ph,air=Math.min(1,j*3);
  R.tr.set(0,-.035*s-Math.abs(Math.cos(p))*.012*w+Math.sin(time*2.1)*.003+.135*g,-.13*g);R.q[0]=QE(-.74*s-.56*g-.22*air+Math.sin(p*2)*.02*w,Math.sin(p)*.04*w,Math.sin(time*(u.happy||pet>.2?13:7))*.02*(pet+(u.happy?1:0)));const hy=cl(u.hy,-1.25,1.25),tilt=Math.sin(time*.7)*.07+pet*.22*Math.sin(time*2.2);
  R.q[1]=QE(-.28*s+.05*w-.12*pet,hy*.4,0);R.q[2]=QE(.04+Math.sin(time*1.3)*.04-.2*pet+.1*w+(u.nod||0),hy,tilt);
  const wg=u.happy||pet>.2||u.glad>0?15:s>.5?5:8,am=u.happy||pet>.2||u.glad>0?.55:.18+.25*w,wa=u.wag=(u.wag||0)+d*wg;[13,14,15].forEach((b,i)=>R.q[b]=QE((s*.12)-(i*.12+.1)*(1-s)*w-.25*pet*(i)*.4,Math.sin(wa-i*.7)*am*(1+i*.35),0));for(let i=3;i<13;i++)R.q[i]=null;R.run();
  const gt=(o)=>[Math.sin(p+o)*.13*w,Math.max(0,Math.cos(p+o))*.075*w];
- [[3,4,1,0],[5,6,-1,Math.PI]].forEach(([a,b,k,o])=>{const f0=V(k*.058,.035,.165),[z,y]=gt(o),f=f0.clone();f.z+=z-.03*s+.14*air;f.y+=y+.06*air+(.2+.05*Math.sin(time*9+o))*l;if(g>.01){f.lerp(V(k*.055,.47+.03*Math.sin(time*7+o),.2),g);if(k<0)(u.paw=u.paw||V(0,0,0)).copy(f)}legIK(R,a,b,f0,f,FWD)});
- [[7,1,Math.PI],[10,-1,0]].forEach(([a,k,o])=>{const f0=V(k*.07,.035,-.305),h0=R.pv[a+2],[z,y]=gt(o),f=f0.clone();f.x+=k*.035*s;f.z+=z+.235*s-.16*air;f.y+=y+.05*air+(.19+.05*Math.sin(time*8+o))*l;const hk=h0.clone().sub(f0).applyQuaternion(QX(-1.28*s-.5*air+Math.max(0,Math.cos(p+o))*-.5*w)),T=f.clone().add(hk);const H=R.at[a],k0=R.pv[a+1],r=reach(H,T,k0.distanceTo(R.pv[a]),h0.distanceTo(k0),V(k*.3*s,.35*s,1));R.q[a]=between(k0.clone().sub(R.pv[a]),r.k.clone().sub(H));R.q[a+1]=between(h0.clone().sub(k0),r.e.clone().sub(r.k));R.q[a+2]=between(f0.clone().sub(h0),f.clone().sub(r.e))});R.run();u.lids.forEach(l=>l.visible=pet>.45||(time%4.3)<.12)}
+ [[3,4,1,0],[5,6,-1,Math.PI]].forEach(([a,b,k,o])=>{const f0=V(k*.058,.035,.165),[z,y]=gt(o),f=f0.clone();f.z+=z-.03*s+.14*air;f.y+=y+.06*air;if(g>.01){f.lerp(V(k*.055,.47+.03*Math.sin(time*7+o),.2),g);if(k<0)(u.paw=u.paw||V(0,0,0)).copy(f)}legIK(R,a,b,f0,f,FWD)});
+ [[7,1,Math.PI],[10,-1,0]].forEach(([a,k,o])=>{const f0=V(k*.07,.035,-.305),h0=R.pv[a+2],[z,y]=gt(o),f=f0.clone();f.x+=k*.035*s;f.z+=z+.235*s-.16*air;f.y+=y+.05*air;const hk=h0.clone().sub(f0).applyQuaternion(QX(-1.28*s-.5*air+Math.max(0,Math.cos(p+o))*-.5*w)),T=f.clone().add(hk);const H=R.at[a],k0=R.pv[a+1],r=reach(H,T,k0.distanceTo(R.pv[a]),h0.distanceTo(k0),V(k*.3*s,.35*s,1));R.q[a]=between(k0.clone().sub(R.pv[a]),r.k.clone().sub(H));R.q[a+1]=between(h0.clone().sub(k0),r.e.clone().sub(r.k));R.q[a+2]=between(f0.clone().sub(h0),f.clone().sub(r.e))});R.run();u.lids.forEach(l=>l.visible=pet>.45||(time%4.3)<.12)}
 // ---------- drifting leaves by day, fireflies by night, and hearts
 const airG=(()=>{const n=64,g=new THREE.BufferGeometry(),P=[],S=[],K=[];for(let i=0;i<n;i++){const s=[Math.random(),Math.random(),Math.random(),i<30?0:1];[[-1,-1],[1,-1],[1,1],[-1,-1],[1,1],[-1,1]].forEach(([a,b])=>{P.push(a,b,0);S.push(...s)})}battr(g,'position',new Float32Array(P),3);battr(g,'s',new Float32Array(S),4);return g})();
 const AIR=new THREE.Mesh(airG,new THREE.ShaderMaterial({transparent:true,depthTest:false,depthWrite:false,uniforms:{uT:U.uT,uN:U.uN,uScr:U.uScr},vertexShader:`attribute vec4 s;uniform float uT,uN;uniform vec2 uScr;varying vec2 q;varying vec4 c;void main(){q=position.xy;float a=uScr.y/uScr.x;vec2 p;float z;if(s.w<.5){float t=uT*(.022+.03*s.x)+s.y;p=vec2(fract(s.x*7.+t*.7+.03*sin(uT*.6+s.z*9.))*2.4-1.2,1.15-2.3*fract(t));z=.0075+.006*s.z;float r=uT*(1.+s.x*2.)+s.z*20.;q=position.xy;vec2 e=vec2(position.x*(.35+.65*abs(cos(r*.7))),position.y*.55);e=mat2(cos(r),sin(r),-sin(r),cos(r))*e;p+=e*z*vec2(a,1.);c=vec4(mix(vec3(.72,.24,.07),vec3(.88,.55,.16),s.z),(1.-smoothstep(.3,.85,uN))*step(s.x,.62));}
@@ -611,39 +614,34 @@ $('hint').onclick=()=>{if(mode!=='play'||busy||walk)return;const a=advice()?.[0]
  ring(knob(a.mech));tell(paired(a.mech)?'Move this pair.':m.t==='slide'?'Slide this one.':'Turn this one.')};
 // ---------- loop
 const F=V(40,40,40),QM=new THREE.Matrix4(),QI=new THREE.Quaternion();
-// ---------- when nothing happens for a while they amuse themselves: Lexi rolls over or sits up, and she joins in
-const I={k:null,t:0,quiet:0,n:0,near:false},LEN={roll:5.6,beg:5};
+// ---------- when nothing happens for a while Lexi sits up on her hind legs, and she joins in
+const I={k:null,t:0,quiet:0,n:0,near:false},LEN=5;
 const calmDown=()=>{I.quiet=0;I.k=null};
-const SAYS={roll:['Silly girl, Lexi.'],beg:['Clever girl, Lexi!','Shake a paw?']};
+const SAYS=['Clever girl, Lexi!','Shake a paw?'];
 function fidget(d){const M=MOM.userData,D=DOG.userData,free=(mode==='play'||document.body.classList.contains('title'))&&!busy&&!walk&&!dr&&!won&&!document.hidden;
- if(!free||calm)calmDown();else{I.quiet+=d;if(!I.k&&I.quiet>(I.first?14:9)){const fl=t=>L.byId[t].k<0;if(!fl(mom)||stay&&!fl(dog)){I.quiet=0;return}if(!stay&&!nearby()){busy=true;const q=I.n;dogTo(mom,1).then(()=>{busy=false;I.quiet=99;I.n=q});return}I.first=1;I.k=I.n%2?'beg':'roll';I.t=0;I.near=nearby();const l=SAYS[I.k];if(mode==='play'||I.near)say(l[(I.n>>1)%l.length],3.2);I.n++}}
- const on=!!I.k;if(on){I.t+=d;if(I.t>LEN[I.k]){calmDown();I.first=1}else if(M.foot&&D.foot)look2(MOM,flat(D.foot.clone().sub(M.foot),M.up))}
+ if(!free||calm)calmDown();else{I.quiet+=d;if(!I.k&&I.quiet>(I.first?14:9)){const fl=t=>L.byId[t].k<0;if(!fl(mom)||stay&&!fl(dog)){I.quiet=0;return}if(!stay&&!nearby()){busy=true;const q=I.n;dogTo(mom,1).then(()=>{busy=false;I.quiet=99;I.n=q});return}I.first=1;I.k='beg';I.t=0;I.near=nearby();if(mode==='play'||I.near)say(SAYS[I.n%SAYS.length],3.2);I.n++}}
+ const on=!!I.k;if(on){I.t+=d;if(I.t>LEN){calmDown();I.first=1}else if(M.foot&&D.foot)look2(MOM,flat(D.foot.clone().sub(M.foot),M.up))}
  const f=(v,w,r)=>v+(w-v)*Math.min(1,d*r),t=I.t,join=I.k&&I.near,share=lane.a>.25;
- D.beg=f(D.beg||0,I.k==='beg'&&t>.4&&t<4.5?1:0,7);
- // over onto her back, a good wriggle, and round again
- const ro=I.k==='roll'?sm(.35,1.15,t)*.5+sm(4.1,4.9,t)*.5:0;D.lie=f(D.lie||0,I.k==='roll'&&t>.05&&t<5?1:0,9);
- if(I.k==='roll')D.roll=ro;else if(D.roll){D.roll=D.roll<.5?Math.max(0,D.roll-d*2.2):Math.min(1,D.roll+d*2.2);if(D.roll>=1)D.roll=0}
+ D.beg=f(D.beg||0,on&&t>.4&&t<4.5?1:0,7);
  if(busy)return;// a real pat drives her pose itself
- const c=join?(I.k==='roll'?sm(.9,1.5,t)*(1-sm(3.9,4.4,t)):sm(1,1.6,t)*(1-sm(4.1,4.6,t))):0;M.c=f(M.c||0,c,9);if(M.c<.004)M.c=0;
- if(!M.p)M.near=f(M.near||0,join&&!share?c*(I.k==='roll'?.36:.2):0,9);else M.near=f(M.near||0,0,16);
+ const c=join?sm(1,1.6,t)*(1-sm(4.1,4.6,t)):0;M.c=f(M.c||0,c,9);if(M.c<.004)M.c=0;
+ if(!M.p)M.near=f(M.near||0,join&&!share?c*.2:0,9);else M.near=f(M.near||0,0,16);
  M.wave=f(M.wave||0,on&&!join&&t>.6&&t<3.4?1:0,7);
- if(join&&D.R.M[2]){const s=Math.sin(t*9);M.hand=I.k==='roll'?DOG.localToWorld(V(0,.33,.03+.07*s)):DOG.localToWorld(V(-.05,.02*Math.sin(t*6),.04).add(D.paw||V(0,.4,.2)))}
+ if(join&&D.R.M[2])M.hand=DOG.localToWorld(V(-.05,.02*Math.sin(t*6),.04).add(D.paw||V(0,.4,.2)));
  if(on)D.glad=.3}
 const nearby=()=>dog===mom||look(L,st).adj(mom).includes(dog)&&L.byId[mom].k<0&&L.byId[dog].k<0;
-// turn Lexi about her own length, resting on whatever side is down
-const RQ=new THREE.Quaternion();function tumble(){const D=DOG.userData,l=D.lie||0;if(l<.01&&!D.roll)return;const a=(D.roll||0)*Math.PI*2+(D.roll>.45&&D.roll<.55?Math.sin(time*9)*.22:0),c=.44;RQ.setFromAxisAngle(V(0,0,1),a);DOG.quaternion.multiply(RQ);DOG.position.addScaledVector(D.up,mix(c,.2,l)).sub(V(0,c,0).applyQuaternion(DOG.quaternion))}
 function put(o,id,d){const u=o.userData,f=u.p?u:frame(id),U=f.U,s=u.dog?LO:-MO,pos=f.p.clone().addScaledVector(lane.v,lane.a*lane.k*s);
  // seen from here her tile and Lexi's may join though one is far behind the other: bring Lexi to the same depth
  if(u.dog&&dog!==mom&&!u.tied){const g=look(L,st),e=!u.p&&!MOM.userData.p&&g.info[dog]&&g.join(mom).find(e=>e[0]===dog),mU=MOM.userData.up;pos.addScaledVector(ONE,e?V(...g.info[mom].P[e[1]].m).sub(V(...g.info[dog].P[e[2]].m)).x:-pos.clone().add(F).sub(MOM.position).dot(mU)/(mU.x+mU.y+mU.z||1))}
  pos.add(F);const fwd=u.q?V(0,0,1).applyQuaternion(u.q):u.h;if(u.near)pos.addScaledVector(fwd,u.near);
  let want=u.h.clone();const om=(u.dog?MOM:DOG),other=flat((om.userData.foot||om.position).clone().sub(pos),U);
- if(u.dog){const share=lane.a>.25,tk=I.k&&!u.p?I.k:0,al=u.pass&&share||share&&!u.petting&&!tk;if(tk){want=I.k==='roll'?U.clone().cross(other):other.clone();if(I.k==='roll'&&want.dot(fwd)<0)want.negate()}else if(u.pass&&share)want=u.pass.clone();else if(share&&!u.petting)want=U.clone().cross(lane.v);else if(!u.p&&mode!=='card'&&!u.petting&&stay&&other.length()>.6)want=other.clone();if(al&&want.dot(fwd)<0)want.negate()}
+ if(u.dog){const share=lane.a>.25,tk=I.k&&!u.p?I.k:0,al=u.pass&&share||share&&!u.petting&&!tk;if(tk){want=other.clone()}else if(u.pass&&share)want=u.pass.clone();else if(share&&!u.petting)want=U.clone().cross(lane.v);else if(!u.p&&mode!=='card'&&!u.petting&&stay&&other.length()>.6)want=other.clone();if(al&&want.dot(fwd)<0)want.negate()}
  want.addScaledVector(U,-want.dot(U));if(want.lengthSq()<1e-4)want.copy(fwd).addScaledVector(U,-fwd.dot(U));if(want.lengthSq()<1e-4)want.set(U.y,U.z,U.x);want.normalize();
  // on stairs Lexi leans along them; Mom stays upright and lifts her feet
  const N=f.N||U,c=U.dot(N),rise=c>.2?-want.dot(N)/c:0;u.sl=(u.sl||0)+((u.dog?0:rise)-(u.sl||0))*Math.min(1,d*14);const Z=u.dog?want.clone().addScaledVector(U,rise*.85).normalize():want,X=U.clone().cross(Z).normalize(),Y=Z.clone().cross(X);QM.makeBasis(X,Y,Z);QI.setFromRotationMatrix(QM);
  if(!u.q)u.q=QI.clone();else u.q.slerp(QI,Math.min(1,d*13));
  const loc=other.clone().applyQuaternion(u.q.clone().invert()),yaw=Math.atan2(loc.x,loc.z);
- if(u.dog){u.hy+=(cl(yaw,-1.2,1.2)*(u.w>.4?.25:1)-u.hy)*Math.min(1,d*7);u.glad=Math.max(0,(u.glad||0)-d);u.sit+=((stay&&u.w<.1&&!u.pass&&!u.happy||u.petting?1:0)*(I.k==='roll'?0:1)+(I.k==='beg'&&!stay?1:0)-u.sit)*Math.min(1,d*7)}else u.hy=(u.hy||0)+((u.c>.1?cl(yaw,-1,1):0)-(u.hy||0))*Math.min(1,d*6);
+ if(u.dog){u.hy+=(cl(yaw,-1.2,1.2)*(u.w>.4?.25:1)-u.hy)*Math.min(1,d*7);u.glad=Math.max(0,(u.glad||0)-d);u.sit+=((stay&&u.w<.1&&!u.pass&&!u.happy||u.petting?1:0)+(I.k&&!stay?1:0)-u.sit)*Math.min(1,d*7)}else u.hy=(u.hy||0)+((u.c>.1?cl(yaw,-1,1):0)-(u.hy||0))*Math.min(1,d*6);
  o.quaternion.copy(u.q);if(!u.dog&&!DOG.userData.up)DOG.userData.up=U.clone();u.up=U.clone();u.foot=pos.clone();u.w=Math.max(0,(u.w||0)-d*5);o.position.copy(pos).addScaledVector(U,u.j||0)}
 // how close the two bodies are: hers from ankle to head, Lexi's from tail to nose
 const bodies=()=>{const M=MOM.userData,D=DOG.userData,s=D.sit,a=M.foot.clone().addScaledVector(M.up,.15),b=M.foot.clone().addScaledVector(M.up,1.3),e=z=>V(0,.45,z).applyQuaternion(D.q).add(D.foot).addScaledVector(D.up,D.j||0),c=e(mix(-.46,-.3,s)),f=e(mix(.48,.34,s)),v=V(0,0,0),w=V(0,0,0);let g=9;for(let i=0;i<=8;i++)for(let j=0;j<=8;j++){w.copy(c).lerp(f,j/8).sub(v.copy(a).lerp(b,i/8));const l=w.length();if(l<g){g=l;bodies.v.copy(w)}}return g-.29};bodies.v=V(0,0,0);
@@ -652,7 +650,7 @@ const PU=V(0,0,0);function part(d){const D=DOG.userData;PU.multiplyScalar(Math.e
 let last=0,slow=0,nf=0;function tick(t){const raw=(t-last)/1000||0,d=Math.min(.05,raw);last=t;time+=d;
  if(L){for(const w of[...tw]){if(!tw.includes(w))continue;w.t+=d;w.f(Math.min(1,w.t/w.d));if(w.t>=w.d){tw.splice(tw.indexOf(w),1);w.r()}}
   if(!lane.on&&lane.a>0&&(dog!==mom||MOM.userData.p||DOG.userData.p)&&gapTo(MOM.userData.p||spot(mom),DOG.userData.p||spot(dog))>.6)lane.a=Math.max(0,lane.a-d*4.5);
-  fidget(d);put(MOM,mom,d);put(DOG,dog,d);part(d);tumble();poseMom(d);MOM.updateMatrixWorld();poseLexi(d);DOG.updateMatrixWorld();
+  fidget(d);put(MOM,mom,d);put(DOG,dog,d);part(d);poseMom(d);MOM.updateMatrixWorld();poseLexi(d);DOG.updateMatrixWorld();
   window.game.watch?.();
   L.plates.forEach((p,i)=>{const o=stars[i];const f=frame(p.id);o.quaternion.setFromUnitVectors(V(0,0,1),f.U);o.position.copy(f.p).addScaledVector(f.U,st[p.m]?.0:.05)});
   // the afternoon wears on while she plays
@@ -666,7 +664,7 @@ $('card').onpointermove=e=>{$('card').style.cursor=document.body.classList.conta
 // Start game carries on in the chapter where she stopped
 let at=0;try{at=cl(Math.floor(+localStorage.getItem('impossible-at'))||0,0,13)}catch{}
 MOM=mom4();DOG=lexi4();
-window.game={idle:k=>{I.quiet=99;if(k)I.n=k==='beg'?1:0},act:()=>({k:I.k,t:I.t,near:I.near}),start,pet,visit,gaze:()=>{const D=DOG.userData,v=flat(MOM.position.clone().sub(DOG.position),D.up).applyQuaternion(D.q.clone().invert());return Math.round(Math.abs(near2(Math.atan2(v.x,v.z),D.hy))*57.3)},advice,setDay,info:()=>({LI,st,mom,dog,stay,busy:busy||!!walk||mode!=='play',mode,won,ratio,lowEnd,lane:lane.a}),tile:id=>px(spot(id)),star:i=>px(spot(L.plates[i].id)),lexi:()=>dogPx(),knob:i=>px(knob(i)),mech:i=>({...L.mechs[i],boxes:0}),half:()=>half,
+window.game={idle:()=>{I.quiet=99},act:()=>({k:I.k,t:I.t,near:I.near}),start,pet,visit,gaze:()=>{const D=DOG.userData,v=flat(MOM.position.clone().sub(DOG.position),D.up).applyQuaternion(D.q.clone().invert());return Math.round(Math.abs(near2(Math.atan2(v.x,v.z),D.hy))*57.3)},advice,setDay,info:()=>({LI,st,mom,dog,stay,busy:busy||!!walk||mode!=='play',mode,won,ratio,lowEnd,lane:lane.a}),tile:id=>px(spot(id)),star:i=>px(spot(L.plates[i].id)),lexi:()=>dogPx(),knob:i=>px(knob(i)),mech:i=>({...L.mechs[i],boxes:0}),half:()=>half,
  // the points a finger would go through to turn or slide piece i by n steps
  path:(i,n)=>{const m=L.mechs[i],k=px(knob(i)),o=[k],E={clientX:k[0],clientY:k[1]},N=16*Math.abs(n);if(m.t==='slide'){const[a,b]=scr(NV[m.d]);for(let q=1;q<=N;q++)o.push([k[0]+a*n*q/N/half,k[1]-b*n*q/N/half]);return o}const a0=ang(m,E),c=V(...m.p).addScalar(.5),[x,y]={x:[1,2],y:[0,2],z:[0,1]}[m.ax];for(let q=0;q<=N;q++){const a=a0+n*Math.PI/2*q/N,p=c.toArray();p[x]+=Math.cos(a)*1.3;p[y]+=Math.sin(a)*1.3;o.push(px(V(...p)))}return o},
  gap:bodies,DOG,MOM,U,look:()=>L&&root};
